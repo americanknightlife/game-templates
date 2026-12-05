@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Word Wheel Game Template — a free, adults-21-plus word-wheel puzzle. No accounts, no tracking, no personal data stored.">
+<title>Word Wheel Game Template (21+)</title>
+<!--
+  WORD WHEEL GAME TEMPLATE
+  =====================================================================
+  A re-usable, self-contained word-wheel game. Everything that is
+  business-specific lives in ONE place: the CONFIG block in the
+  <script> tag near the bottom of this file.
+
+  HOW TO ADAPT IT
+    1. Open this file in a plain-text editor (VS Code, Notepad, TextEdit).
+    2. Scroll to the banner that says:  EDIT THIS BLOCK ONLY
+    3. Change the game name, business, theme, categories, phrases
+       and trivia.
+    4. Save. Done. Everything else adapts automatically.
+
+  THEMES
+    CONFIG.theme picks one of: warm, midnight, ocean, autumn, slate.
+    Colours are CSS variables defined in :root — the "warm" preset
+    there is also what renders if JavaScript is disabled.
+
+  HOW TO DISTRIBUTE
+    File > Save As using a name like: my-business-game.html
+    Double-click the saved file to play in any modern browser.
+    No internet connection, libraries, fonts, images or other files
+    are required.
+
+  This file makes NO network requests, stores NO personal information,
+  sets NO cookies or local storage, and performs NO analytics.
+
+  GUARDRAILS (do not remove)
+    - Keep the 21+ notice and the compliance-lead review note.
+    - No consumption challenges, dosage guidance, medical or wellness
+      claims, purchase prompts, product recommendations or prizes.
+    - Do not imply that playing makes anyone eligible to buy anything.
+    - Terpene questions must cover aromas only, never effects.
+    - Categories flagged sample:true are placeholder copy and must be
+      confirmed before release.
+    - Have the compliance lead review all content before release.
+  =====================================================================
+-->
+<style>
+  :root{
+    /* ---- Themeable colours (the "warm" preset is the shipped default) ---- */
+    --cream:#FFF8EC;          /* page background */
+    --paper:#FFFFFF;          /* cards, modals, keys */
+    --surf:#F6EEDC;           /* tiles, feedback, rules boxes */
+    --ink:#22301F;            /* main text */
+    --ink-soft:#4A5A46;       /* secondary text */
+    --green:#1F4D2E;          /* topbar, primary buttons, key borders */
+    --green-deep:#153A22;     /* headings, key text, stats */
+    --leaf:#2F7A46;           /* hovers, category chip, correct border */
+    --on-green:#FFF8EC;       /* text on green */
+    --bar:#1F4D2E;            /* topbar background */
+    --on-bar:#FFF8EC;         /* topbar text */
+    --on-terra:#FFF8EC;       /* text on terracotta surfaces */
+    --terra:#C4552F;          /* focus ring, wrong-answer border */
+    --terra-deep:#A2411F;     /* warm button, alt chip */
+    --terra-hover:#8A3519;    /* warm button hover */
+    --gold:#F2B544;           /* accent fill */
+    --on-gold:#3B2A00;        /* text on gold */
+    --gold-tint:#FFF0C9;      /* light gold surface */
+    --gold-line:#C79A2E;      /* dashed gold border */
+    --hint-ink:#6B4B00;       /* text on gold tint */
+    --gold-edge:#FFF3D4;      /* flower-centre border */
+    --pink:#E8749A;           /* flower petals */
+    --pink-edge:#B8496F;      /* petal border */
+    --line:#D9CDB6;           /* borders */
+    --line-strong:#C9BCA3;    /* tile underscore, lost petals */
+    --divider:#DED6C6;        /* dividers, lost petal fill */
+    --ok-bg:#E4F3E7;
+    --ok-ink:#14532D;
+    --ok-edge:#9CCBA8;
+    --bad-bg:#FCE7E2;
+    --bad-ink:#8A2B14;
+    --bad-edge:#E7A897;
+    --shadow:0 6px 20px rgba(34,48,31,.12);
+    --glow:rgba(242,181,68,.22);
+    --glow2:rgba(232,116,154,.16);
+    --overlay:rgba(21,58,34,.62);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(circle at 12% 8%, var(--glow), transparent 42%),
+      radial-gradient(circle at 88% 4%, var(--glow2), transparent 40%),
+      var(--cream);
+    color:var(--ink);
+    font-family:Georgia,"Times New Roman",Times,serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",Times,serif;margin:0}
+  .sans{font-family:Arial,Helvetica,"Segoe UI",sans-serif}
+  button{font-family:Arial,Helvetica,"Segoe UI",sans-serif}
+  :focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;
+    padding:.7rem clamp(.75rem,3vw,1.6rem);
+    background:var(--bar);
+    color:var(--on-bar);
+    border-bottom:5px solid var(--gold);
+  }
+  .brand{display:flex;align-items:center;gap:.7rem;min-width:0}
+  .brand h1{font-size:clamp(1.15rem,4.2vw,1.7rem);letter-spacing:.5px;line-height:1.15}
+  .brand .sub{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-family:Arial,Helvetica,sans-serif}
+  .topbar .actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .badge,.ctrl{
+    font-family:Arial,Helvetica,sans-serif;font-size:.8rem;font-weight:bold;
+    padding:.45rem .8rem;border-radius:999px;border:2px solid transparent;
+    background:var(--paper);color:var(--green-deep);cursor:pointer;
+    display:inline-flex;align-items:center;gap:.4rem;min-height:44px;
+    text-transform:uppercase;letter-spacing:.06em;
+  }
+  .badge.age{background:var(--gold);color:var(--on-gold);border-color:var(--gold-tint);cursor:default}
+  .ctrl:hover{background:var(--gold);color:var(--on-gold)}
+  .ctrl[aria-pressed="true"]{background:var(--gold);color:var(--on-gold)}
+
+  /* ---------- CSS flower mark ---------- */
+  .flower{position:relative;display:inline-block;width:36px;height:36px;flex:0 0 auto}
+  .flower i{
+    position:absolute;left:50%;top:50%;width:13px;height:17px;
+    margin:-17px 0 0 -6.5px;background:var(--pink);
+    border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+    transform-origin:50% 100%;
+  }
+  .flower i:nth-child(1){transform:rotate(0deg)}
+  .flower i:nth-child(2){transform:rotate(60deg)}
+  .flower i:nth-child(3){transform:rotate(120deg)}
+  .flower i:nth-child(4){transform:rotate(180deg)}
+  .flower i:nth-child(5){transform:rotate(240deg)}
+  .flower i:nth-child(6){transform:rotate(300deg)}
+  .flower b{
+    position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;
+    background:var(--gold);border-radius:50%;border:2px solid var(--gold-edge);
+  }
+
+  /* ---------- Layout ---------- */
+  main{
+    display:grid;gap:1rem;padding:clamp(.75rem,3vw,1.5rem);
+    grid-template-columns:1fr;max-width:1120px;margin:0 auto;
+  }
+  @media (min-width:860px){
+    main{grid-template-columns:minmax(0,1fr) 305px;align-items:start}
+  }
+  .card{
+    background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:clamp(.9rem,3vw,1.4rem);
+  }
+
+  /* ---------- Board ---------- */
+  .chip-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.9rem}
+  .chip{
+    font-family:Arial,Helvetica,sans-serif;font-size:.78rem;font-weight:bold;
+    text-transform:uppercase;letter-spacing:.1em;
+    background:var(--leaf);color:var(--on-green);padding:.4rem .8rem;border-radius:999px;
+  }
+  .chip.alt{background:var(--terra-deep);color:var(--on-terra)}
+  .tag{
+    font-family:Arial,Helvetica,sans-serif;font-size:.68rem;font-weight:bold;
+    background:var(--gold-tint);color:var(--hint-ink);border:1px dashed var(--gold-line);
+    padding:.28rem .55rem;border-radius:8px;text-transform:none;letter-spacing:.03em;
+  }
+  .prompt{
+    font-family:Arial,Helvetica,sans-serif;font-size:.78rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);margin:0 0 .6rem;
+  }
+  .phrase{
+    display:flex;flex-wrap:wrap;gap:.45rem .55rem;align-items:flex-end;
+    min-height:74px;margin-bottom:.9rem;
+  }
+  .word{display:inline-flex;gap:.3rem}
+  .tile{
+    width:clamp(1.75rem,7.2vw,2.7rem);height:clamp(2.3rem,9vw,3.3rem);
+    display:flex;align-items:center;justify-content:center;
+    background:var(--surf);border:2px solid var(--line);border-bottom:4px solid var(--green);
+    border-radius:10px;font-size:clamp(1.05rem,4.4vw,1.6rem);font-weight:bold;
+    color:var(--green-deep);text-transform:uppercase;
+    transition:background .18s ease,transform .18s ease;
+  }
+  .tile.blank::after{content:"";width:44%;height:3px;background:var(--line-strong);border-radius:2px}
+  .tile.shown{background:var(--ok-bg);border-color:var(--ok-edge);border-bottom-color:var(--leaf)}
+  .tile.pop{transform:translateY(-4px)}
+
+  .feedback{
+    min-height:56px;border-radius:12px;padding:.65rem .85rem;margin-bottom:.9rem;
+    font-family:Arial,Helvetica,sans-serif;font-size:.98rem;font-weight:bold;
+    background:var(--surf);border:2px dashed var(--line);color:var(--ink-soft);
+    display:flex;align-items:center;gap:.55rem;
+  }
+  .feedback.good{background:var(--ok-bg);border:2px solid var(--ok-edge);color:var(--ok-ink)}
+  .feedback.bad{background:var(--bad-bg);border:2px solid var(--bad-edge);color:var(--bad-ink)}
+  .feedback .dot{width:14px;height:14px;border-radius:50%;background:currentColor;flex:0 0 auto;opacity:.75}
+
+  /* ---------- Keypad ---------- */
+  .wheel-wrap{
+    border:3px dashed var(--line);border-radius:22px;padding:.85rem;background:var(--paper);
+  }
+  .wheel-label{
+    font-family:Arial,Helvetica,sans-serif;font-size:.72rem;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink-soft);text-align:center;margin:0 0 .6rem;
+  }
+  .keypad{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;
+  }
+  @media (max-width:420px){.keypad{grid-template-columns:repeat(6,1fr)}}
+  .key{
+    min-height:46px;min-width:0;padding:.35rem 0;border-radius:12px;cursor:pointer;
+    border:2px solid var(--green);background:var(--paper);color:var(--green-deep);
+    font-size:1.05rem;font-weight:bold;text-transform:uppercase;
+    transition:background .15s ease,transform .1s ease,opacity .15s ease;
+  }
+  .key:hover:not(:disabled){background:var(--gold);color:var(--on-gold)}
+  .key:active:not(:disabled){transform:scale(.95)}
+  .key.hit{background:var(--ok-bg);border-color:var(--ok-edge);color:var(--ok-ink);opacity:.9}
+  .key.miss{background:var(--bad-bg);border-color:var(--bad-edge);color:var(--bad-ink);opacity:.75}
+  .key:disabled{cursor:default;opacity:.55}
+  .key.used{opacity:.45}
+
+  /* ---------- Side panel ---------- */
+  .panel{display:flex;flex-direction:column;gap:1rem}
+  .stat{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.35rem 0}
+  .stat .k{font-family:Arial,Helvetica,sans-serif;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .stat .v{font-size:1.5rem;font-weight:bold;color:var(--green-deep)}
+  .rules{
+    font-family:Arial,Helvetica,sans-serif;font-size:.84rem;color:var(--ink-soft);
+    background:var(--surf);border-radius:12px;padding:.7rem .8rem;margin:.6rem 0 0;
+  }
+  .rules li{margin:.25rem 0}
+  .rules ul{margin:.35rem 0 0;padding-left:1.1rem}
+
+  /* wrong-guess flower */
+  .attempts{display:flex;align-items:center;gap:.85rem;margin-top:.4rem}
+  .bigflower{position:relative;width:74px;height:74px;flex:0 0 auto}
+  .bigflower i{
+    position:absolute;left:50%;top:50%;width:24px;height:32px;margin:-32px 0 0 -12px;
+    background:var(--pink);border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+    transform-origin:50% 100%;border:2px solid var(--pink-edge);
+    transition:background .2s ease,opacity .2s ease;
+  }
+  .bigflower i:nth-child(1){transform:rotate(0deg)}
+  .bigflower i:nth-child(2){transform:rotate(60deg)}
+  .bigflower i:nth-child(3){transform:rotate(120deg)}
+  .bigflower i:nth-child(4){transform:rotate(180deg)}
+  .bigflower i:nth-child(5){transform:rotate(240deg)}
+  .bigflower i:nth-child(6){transform:rotate(300deg)}
+  .bigflower i.lost{background:var(--divider);border-color:var(--line-strong);opacity:.55}
+  .bigflower b{
+    position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;
+    background:var(--gold);border-radius:50%;border:3px solid var(--gold-edge);
+  }
+  .attempts .txt{font-family:Arial,Helvetica,sans-serif;font-size:.88rem;color:var(--ink-soft)}
+  .attempts .txt strong{display:block;font-size:1rem;color:var(--ink)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+    min-height:48px;padding:.7rem 1.1rem;border-radius:12px;cursor:pointer;
+    font-size:.95rem;font-weight:bold;border:2px solid transparent;
+    background:var(--green);color:var(--on-green);width:100%;
+    text-transform:uppercase;letter-spacing:.06em;
+    transition:background .15s ease,transform .1s ease;
+  }
+  .btn[hidden],.ctrl[hidden]{display:none}
+  .btn:hover{background:var(--leaf)}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:var(--paper);color:var(--green-deep);border-color:var(--green)}
+  .btn.ghost:hover{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  .btn.warm{background:var(--terra-deep);color:var(--on-terra)}
+  .btn.warm:hover{background:var(--terra-hover)}
+  .btn.small{min-height:44px;font-size:.85rem;width:auto;padding:.55rem .9rem}
+
+  /* ---------- Modals ---------- */
+  .overlay{
+    position:fixed;inset:0;background:var(--overlay);
+    display:flex;align-items:center;justify-content:center;padding:1rem;z-index:50;
+    overflow:auto;
+  }
+  .overlay[hidden]{display:none}
+  .modal{
+    background:var(--paper);border-radius:18px;border:3px solid var(--gold);
+    max-width:560px;width:100%;padding:clamp(1rem,4vw,1.6rem);box-shadow:var(--shadow);
+    max-height:92vh;overflow:auto;
+  }
+  .modal h2{font-size:1.3rem;color:var(--green-deep);margin-bottom:.5rem}
+  .modal h3{font-size:1.02rem;margin:1rem 0 .35rem;color:var(--green-deep)}
+  .modal p,.modal li{font-family:Arial,Helvetica,sans-serif;font-size:.93rem;color:var(--ink)}
+  .modal .lead{background:var(--surf);border-radius:12px;padding:.7rem .85rem;border-left:5px solid var(--gold)}
+  .qtext{font-family:Georgia,serif;font-size:1.05rem;font-weight:bold;margin:.4rem 0 .8rem;color:var(--ink)}
+  .opts{display:flex;flex-direction:column;gap:.55rem}
+  .opt{
+    text-align:left;min-height:48px;padding:.7rem .9rem;border-radius:12px;cursor:pointer;
+    background:var(--paper);border:2px solid var(--green);color:var(--green-deep);
+    font-size:.95rem;font-weight:bold;
+  }
+  .opt:hover:not(:disabled){background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  .opt.correct{background:var(--ok-bg);border-color:var(--leaf);color:var(--ok-ink)}
+  .opt.wrong{background:var(--bad-bg);border-color:var(--terra);color:var(--bad-ink)}
+  .opt:disabled{cursor:default}
+  .explain{
+    margin-top:.8rem;padding:.7rem .85rem;border-radius:12px;
+    font-family:Arial,Helvetica,sans-serif;font-size:.9rem;
+    background:var(--surf);border:1px dashed var(--line);color:var(--ink-soft);
+  }
+  .modal-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+  .modal-actions .btn{width:auto;flex:1 1 160px}
+  .note{
+    font-family:Arial,Helvetica,sans-serif;font-size:.8rem;color:var(--ink-soft);
+    background:var(--gold-tint);border:1px dashed var(--gold-line);border-radius:10px;padding:.6rem .75rem;margin-top:.9rem;
+  }
+  .compliance{
+    font-family:Arial,Helvetica,sans-serif;font-size:.86rem;font-weight:bold;
+    background:var(--bad-bg);border:2px solid var(--bad-edge);color:var(--bad-ink);
+    border-radius:10px;padding:.7rem .8rem;margin-top:.9rem;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    max-width:1120px;margin:0 auto;padding:0 clamp(.75rem,3vw,1.5rem) 2rem;
+    font-family:Arial,Helvetica,sans-serif;font-size:.8rem;color:var(--ink-soft);
+  }
+  footer .fcard{
+    background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);
+    padding:.9rem 1.1rem;
+  }
+  footer strong{color:var(--ink)}
+
+  .visually-hidden{
+    position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none !important;animation:none !important}
+    .tile.pop{transform:none}
+    .btn:active,.key:active{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="flower" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span>
+    <h1><span id="gameTitle">Word Wheel Game</span><span class="sub" id="tagline">Business &middot; Location &middot; Word Wheel</span></h1>
+  </div>
+  <div class="actions">
+    <span class="badge age" title="This game is for adults 21 and older">21+ Adults Only</span>
+    <button class="ctrl" id="soundBtn" type="button" aria-pressed="false">Sound: Off</button>
+    <button class="ctrl" id="helpBtn" type="button">Help / Admin</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= Board ================= -->
+  <section class="card" aria-labelledby="boardHeading">
+    <h2 id="boardHeading" class="visually-hidden">Game board</h2>
+
+    <div class="chip-row">
+      <span class="chip" id="categoryChip">Loading…</span>
+      <span class="tag" id="sampleTag" hidden>editable sample content</span>
+    </div>
+
+    <p class="prompt">Guess the hidden phrase — one letter at a time</p>
+    <div class="phrase" id="phrase" role="group" aria-label="Hidden phrase"></div>
+
+    <div class="feedback" id="feedback" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="feedbackText">Pick a letter to begin. Have fun!</span>
+    </div>
+
+    <div class="wheel-wrap">
+      <p class="wheel-label">Letter wheel — tap a key or type on your keyboard</p>
+      <div class="keypad" id="keypad" role="group" aria-label="Letter keys A to Z"></div>
+    </div>
+
+    <noscript>
+      <p class="rules" style="margin-top:1rem">
+        This game needs JavaScript to run. Please enable JavaScript in your browser,
+        then reload this page.
+      </p>
+    </noscript>
+  </section>
+
+  <!-- ================= Side panel ================= -->
+  <aside class="panel">
+    <div class="card">
+      <div class="stat"><span class="k">Score</span><span class="v" id="scoreVal">0</span></div>
+      <div class="stat"><span class="k">Puzzle</span><span class="v" id="roundVal">1</span></div>
+      <div class="stat"><span class="k">Letters found</span><span class="v" id="foundVal">0</span></div>
+
+      <div class="attempts">
+        <span class="bigflower" id="bigflower" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><b></b>
+        </span>
+        <span class="txt">
+          <strong><span id="wrongVal">0</span> of 6 wrong</strong>
+          Each wrong guess loses a petal.
+        </span>
+      </div>
+
+      <div class="rules">
+        <strong class="sans">How to score</strong>
+        <ul>
+          <li>Correct letter: <strong>+10</strong></li>
+          <li>Solve the phrase: <strong>+50</strong></li>
+          <li>Trivia question: <strong>+25</strong></li>
+        </ul>
+        <p style="margin:.5rem 0 0">Six wrong guesses reveal the phrase. Repeated letters are never scored twice.</p>
+      </div>
+    </div>
+
+    <button class="btn warm" id="newRoundBtn" type="button">New Round</button>
+    <button class="btn ghost" id="nextBtn" type="button" hidden>Next Puzzle</button>
+    <p class="rules" style="margin:0">
+      For adults 21 and older. This is a word game only — it offers no medical,
+      wellness, or dosage information, and playing does not make anyone eligible
+      to buy <span id="purchaseNoun">cannabis</span>.
+    </p>
+  </aside>
+</main>
+
+<footer>
+  <div class="fcard">
+    <p style="margin:.2rem 0"><strong>Privacy:</strong> this game stores no personal information,
+    sets no cookies, makes no network or analytics requests, and saves no player data.
+    Your score lives only in this browser tab and disappears when you close it.</p>
+    <p style="margin:.2rem 0"><strong>21+ only.</strong> Do not play if you are under 21.
+    This game does not encourage consumption, intoxication, or increased use, and it contains
+    no prizes, purchase prompts, or product recommendations.</p>
+    <p style="margin:.2rem 0"><strong>Status:</strong> this game is not presented as legally
+    approved or compliant. It has not been reviewed by any regulator. <span id="footerSampleName">Sample</span> entries
+    are marked as editable sample content and should be confirmed before release.</p>
+  </div>
+</footer>
+
+<!-- ================= Trivia modal ================= -->
+<div class="overlay" id="triviaOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="triviaHeading">
+    <span class="chip alt" id="triviaChip">Quick trivia</span>
+    <h2 id="triviaHeading">Optional question</h2>
+    <p class="qtext" id="triviaQ">—</p>
+    <div class="opts" id="triviaOpts"></div>
+    <div class="explain" id="triviaExplain" hidden></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="triviaSkip" type="button">Skip — next puzzle</button>
+      <button class="btn" id="triviaContinue" type="button" hidden>Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Help / Admin modal ================= -->
+<div class="overlay" id="helpOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpHeading">
+    <h2 id="helpHeading">Help &amp; Admin Notes</h2>
+
+    <p class="lead"><strong>How to play:</strong> a phrase is hidden behind blank tiles.
+    Guess one letter at a time using the on-screen letter wheel or your keyboard.
+    Correct letters are revealed and score points; six wrong guesses reveal the phrase.
+    After you solve a puzzle, an optional short trivia question appears — you can always skip it.
+    Press <strong>New Round</strong> to reset the score and start again.</p>
+
+    <h3>Who this is for</h3>
+    <p><span id="whoGame">This game</span> is a friendly word game for existing customers and staff of
+    <span id="whoBusiness">your business</span>, for <strong>adults 21 and older only</strong>. It is for entertainment and
+    general education. It is not medical or wellness advice, it gives no dosage guidance,
+    and it never asks anyone to consume anything. Playing the game does not make anyone
+    eligible to purchase <span id="whoPurchase">cannabis</span>.</p>
+
+    <h3>Content categories</h3>
+    <ul id="helpCats"></ul>
+
+    <h3>Privacy &amp; robustness</h3>
+    <p>No personal information is stored. There are no analytics, no cookies, no local storage,
+    and no network requests. If the built-in puzzle content is ever missing or invalid, the
+    game skips the bad entries and falls back to a built-in backup puzzle so it stays playable.</p>
+
+    <div class="compliance">
+      Have the <span id="complianceWho">dispensary</span>&rsquo;s compliance lead review all content and any public or
+      customer-facing use before release.
+    </div>
+
+    <div class="note">
+      This game is not presented as legally approved or compliant, and nothing here should be
+      read as approval by any regulator. Sound effects are off by default and use only
+      device-generated tones — no audio files are loaded.
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="helpClose" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     CONTENT
+     ========================================================= */
+
+  /* =========================================================
+     =========================================================
+     ==================  EDIT THIS BLOCK ONLY  ================
+     =========================================================
+     Everything business-specific lives in CONFIG below:
+       identity   game name, tagline, business, page title, theme
+       guardrails the purchase noun, compliance lead and sample labels
+       content    categories, phrases, trivia, fallback puzzle
+     Nothing after this block needs to change when you rebrand.
+     ========================================================= */
+
+  var CONFIG = {
+
+    /* ---------- 1. Identity ---------- */
+    gameName: "Harbor Lights Word Wheel",
+    tagline:  "Harbor Lights Cafe \u00b7 Portland \u00b7 Word Wheel",
+    business: "Harbor Lights Cafe",
+    title:    "Harbor Lights Word Wheel (21+)",
+    metaDescription: "Harbor Lights Word Wheel: a free word-wheel puzzle for Harbor Lights Cafe. No accounts, no tracking, no personal data stored.",
+
+    /* ---------- 2. Theme ---------- */
+    theme: "ocean",
+
+    /* ---------- 3. Guardrail labels ---------- */
+    purchaseNoun:     "coffee",
+    complianceLead:   "cafe",
+    footerSampleName: "Portland Picks",
+    sampleLabel:      "Portland pick",
+
+    /* ---------- 4. Categories ---------- */
+    categories: [
+      { name: "Coffee Basics", note: "Everyday vocabulary: roast, grind, extraction, and brew ratios." },
+      { name: "Portland Picks", note: "Editable sample content. These entries are marked on screen and should be confirmed by your team before release.", sample: true }
+    ],
+
+    /* ---------- 5. Phrases ---------- */
+    phrases: {
+      "Coffee Basics": ["ESPRESSO", "POUR OVER", "COLD BREW", "FRENCH PRESS", "BLOOM PHASE"],
+      "Portland Picks": ["ROCKY BUTTE", "HOYT ARBORETUM", "PEARL DISTRICT", "WILLAMETTE RIVER"]
+    },
+
+    /* ---------- 6. Trivia ---------- */
+    trivia: [
+      {
+        q: "What does the word \u201croast\u201d mean in coffee?",
+        options: ["To dry-heat the beans", "To grind the beans", "To chill the drink"],
+        answer: 0,
+        why: "Roasting means heating green beans until they brown and develop flavour."
+      },
+      {
+        q: "What is the \u201cbloom\u201d when you make pour-over coffee?",
+        options: ["The first pour, when the grounds swell", "The final cup", "The grind size"],
+        answer: 0,
+        why: "Blooming is the first small pour, which lets trapped gas escape the grounds."
+      },
+      {
+        q: "Which neighbourhood is home to Powell\u2019s City of Books?",
+        options: ["Pearl District", "Hawthorne", "St. Johns"],
+        answer: 0,
+        why: "Powell\u2019s sits in the Pearl District. (Portland picks are editable sample content.)",
+        sample: true
+      },
+      {
+        q: "Which river runs through Portland?",
+        options: ["The Willamette River", "The Snake River", "The Columbia Slough"],
+        answer: 0,
+        why: "The Willamette runs through the city, joining the Columbia nearby. (Portland picks are editable sample content.)",
+        sample: true
+      }
+    ],
+
+    /* ---------- 7. Fallback ---------- */
+    fallback: { category: "Coffee Basics", phrase: "ESPRESSO" }
+  };
+
+  /* =========================================================
+     DERIVED VALUES  (no need to edit)
+     ========================================================= */
+  var CATEGORY_POOL = [];
+  var SAMPLE_CATEGORIES = [];
+  (function () {
+    for (var i = 0; i < CONFIG.categories.length; i++) {
+      var c = CONFIG.categories[i];
+      if (!c || typeof c.name !== "string") continue;
+      CATEGORY_POOL.push(c.name);
+      if (c.sample === true) SAMPLE_CATEGORIES.push(c.name);
+    }
+  }());
+
+  var PHRASE_POOLS = CONFIG.phrases;
+  var TRIVIA = CONFIG.trivia;
+  var FALLBACK = (CONFIG.fallback && CONFIG.fallback.category && CONFIG.fallback.phrase)
+    ? { category: CONFIG.fallback.category, phrase: CONFIG.fallback.phrase }
+    : { category: "Flower City", phrase: "FLOWER CITY" };
+
+  /* =========================================================
+     THEME PRESETS  (usually no need to edit)
+     Each theme sets the same CSS variables declared in :root.
+     Add your own by copying one of these objects.
+     ========================================================= */
+  var THEMES = {
+    warm: {
+      "--bar":"#1F4D2E", "--on-bar":"#FFF8EC", "--on-terra":"#FFF8EC",
+      "--cream":"#FFF8EC", "--paper":"#FFFFFF", "--surf":"#F6EEDC",
+      "--ink":"#22301F", "--ink-soft":"#4A5A46",
+      "--green":"#1F4D2E", "--green-deep":"#153A22", "--leaf":"#2F7A46", "--on-green":"#FFF8EC",
+      "--terra":"#C4552F", "--terra-deep":"#A2411F", "--terra-hover":"#8A3519",
+      "--gold":"#F2B544", "--on-gold":"#3B2A00", "--gold-tint":"#FFF0C9",
+      "--gold-line":"#C79A2E", "--hint-ink":"#6B4B00", "--gold-edge":"#FFF3D4",
+      "--pink":"#E8749A", "--pink-edge":"#B8496F",
+      "--line":"#D9CDB6", "--line-strong":"#C9BCA3", "--divider":"#DED6C6",
+      "--ok-bg":"#E4F3E7", "--ok-ink":"#14532D", "--ok-edge":"#9CCBA8",
+      "--bad-bg":"#FCE7E2", "--bad-ink":"#8A2B14", "--bad-edge":"#E7A897",
+      "--shadow":"0 6px 20px rgba(34,48,31,.12)",
+      "--glow":"rgba(242,181,68,.22)", "--glow2":"rgba(232,116,154,.16)",
+      "--overlay":"rgba(21,58,34,.62)"
+    },
+    midnight: {
+      "--bar":"#143040", "--on-bar":"#E6EDF5", "--on-terra":"#FFFFFF",
+      "--cream":"#0E1622", "--paper":"#16222F", "--surf":"#1E2C3B",
+      "--ink":"#E6EDF5", "--ink-soft":"#A9BDD0",
+      "--green":"#35906A", "--green-deep":"#5FDBA4", "--leaf":"#3FA87A", "--on-green":"#08131C",
+      "--terra":"#E8734F", "--terra-deep":"#B94D29", "--terra-hover":"#A2411F",
+      "--gold":"#F2B544", "--on-gold":"#22180A", "--gold-tint":"rgba(242,181,68,.18)",
+      "--gold-line":"#A87A1F", "--hint-ink":"#F6E3B4", "--gold-edge":"rgba(242,181,68,.55)",
+      "--pink":"#E8749A", "--pink-edge":"#B8496F",
+      "--line":"#31445A", "--line-strong":"#3E5470", "--divider":"#31445A",
+      "--ok-bg":"#14351F", "--ok-ink":"#7FE3A8", "--ok-edge":"#2F7A46",
+      "--bad-bg":"#3A1E1A", "--bad-ink":"#F0A99A", "--bad-edge":"#A8483A",
+      "--shadow":"0 6px 20px rgba(0,0,0,.45)",
+      "--glow":"rgba(242,181,68,.14)", "--glow2":"rgba(232,116,154,.12)",
+      "--overlay":"rgba(4,10,16,.7)"
+    },
+    ocean: {
+      "--bar":"#0C3E5C", "--on-bar":"#F2FAFF", "--on-terra":"#FFF8EC",
+      "--cream":"#EAF3F8", "--paper":"#FFFFFF", "--surf":"#DCEBF4",
+      "--ink":"#10222E", "--ink-soft":"#456070",
+      "--green":"#12557A", "--green-deep":"#0C3E5C", "--leaf":"#1A6E93", "--on-green":"#F2FAFF",
+      "--terra":"#C4552F", "--terra-deep":"#A2411F", "--terra-hover":"#8A3519",
+      "--gold":"#E8A93A", "--on-gold":"#2A1E00", "--gold-tint":"#FBEECB",
+      "--gold-line":"#C79A2E", "--hint-ink":"#6B4B00", "--gold-edge":"#FFF3D4",
+      "--pink":"#D96E92", "--pink-edge":"#B8496F",
+      "--line":"#C3D8E4", "--line-strong":"#A9C4D4", "--divider":"#CFE0EA",
+      "--ok-bg":"#DFF3E7", "--ok-ink":"#14532D", "--ok-edge":"#9CCBA8",
+      "--bad-bg":"#FCE7E2", "--bad-ink":"#8A2B14", "--bad-edge":"#E7A897",
+      "--shadow":"0 6px 20px rgba(16,34,46,.14)",
+      "--glow":"rgba(30,127,168,.16)", "--glow2":"rgba(217,110,146,.12)",
+      "--overlay":"rgba(12,62,92,.6)"
+    },
+    autumn: {
+      "--bar":"#2C3F1A", "--on-bar":"#FFF9EC", "--on-terra":"#FFF9EC",
+      "--cream":"#FBF0E0", "--paper":"#FFFDF9", "--surf":"#F6E7D3",
+      "--ink":"#33241A", "--ink-soft":"#6B5546",
+      "--green":"#4E6B2F", "--green-deep":"#3A5122", "--leaf":"#5A7531", "--on-green":"#FFF9EC",
+      "--terra":"#C4552F", "--terra-deep":"#A2411F", "--terra-hover":"#8A3519",
+      "--gold":"#E0A32E", "--on-gold":"#2E2000", "--gold-tint":"#FBEDCB",
+      "--gold-line":"#B98A22", "--hint-ink":"#6B4B00", "--gold-edge":"#FFF0C9",
+      "--pink":"#D98A5B", "--pink-edge":"#A85B33",
+      "--line":"#E0CFB4", "--line-strong":"#CDB99A", "--divider":"#EADCC6",
+      "--ok-bg":"#E9F0DA", "--ok-ink":"#3A5122", "--ok-edge":"#B7CC8E",
+      "--bad-bg":"#FBE3D6", "--bad-ink":"#8A3519", "--bad-edge":"#E0A98F",
+      "--shadow":"0 6px 20px rgba(51,36,26,.14)",
+      "--glow":"rgba(224,163,46,.2)", "--glow2":"rgba(217,138,91,.16)",
+      "--overlay":"rgba(51,36,26,.6)"
+    },
+    slate: {
+      "--bar":"#1A2530", "--on-bar":"#FFFFFF", "--on-terra":"#FFFFFF",
+      "--cream":"#F7F8FA", "--paper":"#FFFFFF", "--surf":"#EFF1F4",
+      "--ink":"#1A1D21", "--ink-soft":"#555C66",
+      "--green":"#2B3A4A", "--green-deep":"#1A2530", "--leaf":"#3E566B", "--on-green":"#FFFFFF",
+      "--terra":"#B4472E", "--terra-deep":"#96381F", "--terra-hover":"#7A2D19",
+      "--gold":"#C9A227", "--on-gold":"#1F1800", "--gold-tint":"#F6EED6",
+      "--gold-line":"#A8891F", "--hint-ink":"#5C4A0F", "--gold-edge":"#FBF4DE",
+      "--pink":"#A65D75", "--pink-edge":"#8A4560",
+      "--line":"#D5D9DE", "--line-strong":"#BFC5CC", "--divider":"#E2E5E9",
+      "--ok-bg":"#E7F2EA", "--ok-ink":"#1E5631", "--ok-edge":"#A8CDB4",
+      "--bad-bg":"#FBEAE6", "--bad-ink":"#8A3519", "--bad-edge":"#E3B4A6",
+      "--shadow":"0 6px 20px rgba(26,29,33,.14)",
+      "--glow":"rgba(43,58,74,.1)", "--glow2":"rgba(166,93,117,.1)",
+      "--overlay":"rgba(26,29,33,.6)"
+    }
+  };
+
+  function applyTheme(name) {
+    var t = THEMES[name] || THEMES.warm;
+    var root = document.documentElement;
+    for (var k in t) {
+      if (Object.prototype.hasOwnProperty.call(t, k)) root.style.setProperty(k, t[k]);
+    }
+  }
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el && typeof value === "string" && value) el.textContent = value;
+  }
+
+  /* Push CONFIG into the page. Runs before the game boots, so the
+     header, footer and help panel always match the config even if
+     the puzzle content itself fails validation. */
+  function applyConfig() {
+    applyTheme(CONFIG.theme);
+
+    setText("gameTitle", CONFIG.gameName);
+    setText("tagline", CONFIG.tagline);
+    setText("purchaseNoun", CONFIG.purchaseNoun);
+    setText("whoGame", CONFIG.gameName);
+    setText("whoBusiness", CONFIG.business);
+    setText("whoPurchase", CONFIG.purchaseNoun);
+    setText("complianceWho", CONFIG.complianceLead);
+    setText("footerSampleName", CONFIG.footerSampleName);
+
+    if (typeof CONFIG.title === "string" && CONFIG.title) document.title = CONFIG.title;
+    var md = document.querySelector('meta[name="description"]');
+    if (md && typeof CONFIG.metaDescription === "string" && CONFIG.metaDescription) {
+      md.setAttribute("content", CONFIG.metaDescription);
+    }
+
+    // Help panel: rebuild the category list straight from CONFIG.
+    var ul = document.getElementById("helpCats");
+    if (ul) {
+      ul.textContent = "";
+      for (var i = 0; i < CONFIG.categories.length; i++) {
+        var c = CONFIG.categories[i];
+        if (!c || typeof c.name !== "string") continue;
+        var li = document.createElement("li");
+        var strong = document.createElement("strong");
+        strong.textContent = c.name;
+        li.appendChild(strong);
+        li.appendChild(document.createTextNode(" \u2014 " + (typeof c.note === "string" ? c.note : "")));
+        ul.appendChild(li);
+      }
+    }
+  }
+
+  /* =========================================================
+     VALIDATION  (game stays playable with invalid content)
+     ========================================================= */
+
+  function sanitizePhrase(raw) {
+    if (typeof raw !== "string") return null;
+    var cleaned = raw.toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+    if (!/[A-Z0-9]/.test(cleaned)) return null;   // must contain at least one letter/digit
+    if (cleaned.length > 40) return null;         // guard against runaway content
+    return cleaned;
+  }
+
+  function sanitizeCategory(raw) {
+    if (typeof raw !== "string") return null;
+    var cleaned = raw.replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
+    if (!cleaned || cleaned.length > 40) return null;
+    return cleaned;
+  }
+
+  // Returns { pools: {category: [phrases]}, problems: [strings] }
+  function buildPools() {
+    var pools = {}, problems = [], i, j, cat, list, ok;
+
+    if (PHRASE_POOLS && typeof PHRASE_POOLS === "object") {
+      for (i = 0; i < CATEGORY_POOL.length; i++) {
+        cat = sanitizeCategory(CATEGORY_POOL[i]);
+        if (!cat) { problems.push("Bad category name at index " + i + "."); continue; }
+        list = PHRASE_POOLS[cat];
+        if (!Array.isArray(list)) { problems.push("No phrase list for category: " + cat); continue; }
+        var good = [];
+        for (j = 0; j < list.length; j++) {
+          var p = sanitizePhrase(list[j]);
+          if (p) { if (good.indexOf(p) === -1) good.push(p); }
+          else { problems.push("Skipped invalid phrase in " + cat + " at index " + j + "."); }
+        }
+        if (good.length > 0) pools[cat] = good;
+        else problems.push("Category had no usable phrases: " + cat);
+      }
+    } else {
+      problems.push("PHRASE_POOLS is not an object.");
+    }
+
+    // Guarantee at least one playable category.
+    var keys = Object.keys(pools);
+    if (keys.length === 0) {
+      problems.push("All categories failed validation; using fallback puzzle.");
+      pools[FALLBACK.category] = [FALLBACK.phrase];
+    }
+
+    // Guarantee the fallback phrase is present somewhere.
+    var fb = sanitizePhrase(FALLBACK.phrase);
+    if (fb) {
+      var found = false;
+      for (i = 0; i < keys.length; i++) {
+        if (pools[keys[i]].indexOf(fb) !== -1) { found = true; break; }
+      }
+      if (!found) pools[FALLBACK.category] = (pools[FALLBACK.category] || []).concat([fb]);
+    }
+
+    return { pools: pools, problems: problems };
+  }
+
+  // Returns { items: [valid trivia], problems: [strings] }
+  function buildTrivia() {
+    var items = [], problems = [], i, t;
+    if (!Array.isArray(TRIVIA)) return { items: [], problems: ["TRIVIA is not an array."] };
+    for (i = 0; i < TRIVIA.length; i++) {
+      t = TRIVIA[i];
+      if (!t || typeof t !== "object") { problems.push("Bad trivia at index " + i + "."); continue; }
+      if (typeof t.q !== "string" || !t.q.trim()) { problems.push("Trivia missing question at index " + i + "."); continue; }
+      if (!Array.isArray(t.options) || t.options.length < 2 || t.options.length > 5) {
+        problems.push("Trivia needs 2-5 options at index " + i + "."); continue;
+      }
+      var opts = [], k;
+      for (k = 0; k < t.options.length; k++) {
+        if (typeof t.options[k] !== "string" || !t.options[k].trim()) break;
+        opts.push(t.options[k]);
+      }
+      if (opts.length !== t.options.length) { problems.push("Trivia has a bad option at index " + i + "."); continue; }
+      if (typeof t.answer !== "number" || t.answer < 0 || t.answer >= opts.length || t.answer % 1 !== 0) {
+        problems.push("Trivia has an invalid answer index at index " + i + "."); continue;
+      }
+      items.push({
+        q: t.q,
+        options: opts,
+        answer: t.answer,
+        why: typeof t.why === "string" && t.why.trim() ? t.why : "",
+        sample: t.sample === true
+      });
+    }
+    return { items: items, problems: problems };
+  }
+
+  /* =========================================================
+     STATE
+     ========================================================= */
+
+  var pools = {}, triviaItems = [];
+  var state = {
+    category: "",
+    phrase: "",
+    letters: [],        // unique letters in phrase
+    revealed: {},       // letter -> true
+    tried: {},          // letter -> "hit" | "miss"
+    wrongCount: 0,
+    score: 0,
+    round: 1,
+    phase: "playing",   // playing | won | lost
+    usedPhrases: {},
+    pendingTrivia: null
+  };
+
+  var MAX_WRONG = 6;
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+  /* =========================================================
+     DOM
+     ========================================================= */
+  var $ = function (id) { return document.getElementById(id); };
+  var elPhrase, elFeedback, elFeedbackText, elKeypad, elCategory, elSampleTag,
+      elScore, elRound, elFound, elWrong, elBigFlower, elNextBtn,
+      elTriviaOverlay, elTriviaQ, elTriviaOpts, elTriviaExplain, elTriviaChip,
+      elTriviaSkip, elTriviaContinue, elHelpOverlay, elSoundBtn;
+
+  /* =========================================================
+     SOUND  (device-generated tones, off by default, no files)
+     ========================================================= */
+  var soundOn = false;
+  var audioCtx = null;
+
+  function tone(freq, ms, type, when) {
+    if (!soundOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t0 = audioCtx.currentTime + (when || 0);
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + ms / 1000);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + ms / 1000 + 0.02);
+    } catch (e) { /* sound must never break the game */ }
+  }
+  function sfx(name) {
+    if (!soundOn) return;
+    if (name === "hit") tone(660, 130, "triangle");
+    else if (name === "miss") tone(200, 190, "sawtooth");
+    else if (name === "win") { tone(523, 150, "triangle"); tone(659, 150, "triangle", 0.13); tone(784, 240, "triangle", 0.26); }
+    else if (name === "lose") { tone(300, 180, "sine"); tone(220, 260, "sine", 0.16); }
+    else if (name === "click") tone(500, 70, "square");
+  }
+
+  /* =========================================================
+     RENDER
+     ========================================================= */
+
+  function setFeedback(msg, kind) {
+    elFeedbackText.textContent = msg;
+    elFeedback.classList.remove("good", "bad");
+    if (kind) elFeedback.classList.add(kind);
+  }
+
+  function renderPhrase() {
+    elPhrase.innerHTML = "";
+    var words = state.phrase.split(" ");
+    var w, i, wordEl, letter, tile;
+    for (w = 0; w < words.length; w++) {
+      wordEl = document.createElement("span");
+      wordEl.className = "word";
+      var word = words[w];
+      for (i = 0; i < word.length; i++) {
+        letter = word[i];
+        tile = document.createElement("span");
+        tile.className = "tile";
+        if (state.revealed[letter]) {
+          tile.classList.add("shown");
+          tile.textContent = letter;
+        } else {
+          tile.classList.add("blank");
+          // Visually-hidden text gives screen readers the blank count
+          // without relying on aria-label (prohibited on plain spans).
+          var sr = document.createElement("span");
+          sr.className = "visually-hidden";
+          sr.textContent = "blank";
+          tile.appendChild(sr);
+        }
+        wordEl.appendChild(tile);
+      }
+      elPhrase.appendChild(wordEl);
+    }
+  }
+
+  function renderKeypad() {
+    elKeypad.innerHTML = "";
+    for (var i = 0; i < LETTERS.length; i++) {
+      var ch = LETTERS[i];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "key";
+      b.textContent = ch;
+      b.setAttribute("data-letter", ch);
+      b.setAttribute("aria-label", "Letter " + ch);
+      if (state.tried[ch]) {
+        b.classList.add(state.tried[ch] === "hit" ? "hit" : "miss", "used");
+        b.disabled = true;
+      } else if (state.phase !== "playing") {
+        b.disabled = true;
+      }
+      elKeypad.appendChild(b);
+    }
+  }
+
+  function renderSide() {
+    elScore.textContent = String(state.score);
+    elRound.textContent = String(state.round);
+    elWrong.textContent = String(state.wrongCount);
+
+    var found = 0, i;
+    for (i = 0; i < state.letters.length; i++) if (state.revealed[state.letters[i]]) found++;
+    elFound.textContent = found + "/" + state.letters.length;
+
+    var petals = elBigFlower.getElementsByTagName("i");
+    for (i = 0; i < petals.length; i++) {
+      if (i < state.wrongCount) petals[i].classList.add("lost");
+      else petals[i].classList.remove("lost");
+    }
+
+    elNextBtn.hidden = (state.phase === "playing");
+  }
+
+  function renderCategory() {
+    elCategory.textContent = state.category;
+    elSampleTag.hidden = (SAMPLE_CATEGORIES.indexOf(state.category) === -1);
+  }
+
+  function render() {
+    renderCategory();
+    renderPhrase();
+    renderKeypad();
+    renderSide();
+  }
+
+  /* =========================================================
+     PUZZLE SETUP
+     ========================================================= */
+
+  function pickPhrase() {
+    var cats = Object.keys(pools);
+    if (cats.length === 0) return { category: FALLBACK.category, phrase: sanitizePhrase(FALLBACK.phrase) || "FLOWER CITY" };
+
+    // Prefer categories with unplayed phrases.
+    var fresh = [];
+    for (var c = 0; c < cats.length; c++) {
+      var list = pools[cats[c]] || [];
+      for (var p = 0; p < list.length; p++) {
+        if (!state.usedPhrases[list[p]]) fresh.push({ category: cats[c], phrase: list[p] });
+      }
+    }
+    var source;
+    if (fresh.length > 0) {
+      source = fresh;
+    } else {
+      state.usedPhrases = {};   // pool exhausted: start over
+      source = [];
+      for (var c2 = 0; c2 < cats.length; c2++) {
+        var l2 = pools[cats[c2]] || [];
+        for (var p2 = 0; p2 < l2.length; p2++) source.push({ category: cats[c2], phrase: l2[p2] });
+      }
+      if (source.length === 0) return { category: FALLBACK.category, phrase: "FLOWER CITY" };
+    }
+    var pick = source[Math.floor(Math.random() * source.length)];
+    state.usedPhrases[pick.phrase] = true;
+    return pick;
+  }
+
+  function newPuzzle(roundIncrement) {
+    var pick = pickPhrase();
+    state.category = pick.category;
+    state.phrase = pick.phrase;
+    state.revealed = {};
+    state.tried = {};
+    state.wrongCount = 0;
+    state.phase = "playing";
+    state.pendingTrivia = null;
+
+    var uniq = {}, letters = [];
+    for (var i = 0; i < state.phrase.length; i++) {
+      var ch = state.phrase[i];
+      if (ch !== " " && !uniq[ch]) { uniq[ch] = true; letters.push(ch); }
+    }
+    state.letters = letters;
+
+    if (roundIncrement) state.round += 1;
+
+    render();
+    setFeedback("Pick a letter to begin. Have fun!", null);
+  }
+
+  function newRound() {
+    state.score = 0;
+    state.round = 0;
+    state.usedPhrases = {};
+    newPuzzle(true);   // becomes round 1
+    sfx("click");
+  }
+
+  /* =========================================================
+     GUESSING
+     ========================================================= */
+
+  function handleLetter(raw) {
+    if (state.phase !== "playing") return;
+
+    var ch = String(raw).toUpperCase();
+    if (!/^[A-Z]$/.test(ch)) return;              // validate: single A-Z only
+
+    if (state.tried[ch]) {                        // duplicate: no score, no penalty
+      setFeedback("You already tried " + ch + " — try a different letter.", null);
+      return;
+    }
+
+    if (state.phrase.indexOf(ch) !== -1) {
+      state.tried[ch] = "hit";
+      state.revealed[ch] = true;
+      state.score += 10;                          // never double-scored (tried[] guards it)
+      sfx("hit");
+      setFeedback("Nice! " + ch + " is in the phrase. +10 points.", "good");
+    } else {
+      state.tried[ch] = "miss";
+      state.wrongCount += 1;
+      sfx("miss");
+      if (state.wrongCount >= MAX_WRONG) {
+        revealAll();
+        state.phase = "lost";
+        render();
+        setFeedback("Not quite — the phrase was “" + state.phrase + "”. Press Next Puzzle to keep going.", "bad");
+        sfx("lose");
+        return;
+      }
+      setFeedback("No " + ch + " in this phrase. " + (MAX_WRONG - state.wrongCount) + " tries left.", "bad");
+    }
+
+    render();
+    checkWin();
+  }
+
+  function revealAll() {
+    for (var i = 0; i < state.letters.length; i++) state.revealed[state.letters[i]] = true;
+  }
+
+  function checkWin() {
+    if (state.phase !== "playing") return;
+    for (var i = 0; i < state.letters.length; i++) {
+      if (!state.revealed[state.letters[i]]) return;
+    }
+    state.phase = "won";
+    state.score += 50;                            // solve bonus
+    render();
+    setFeedback("You solved it — “" + state.phrase + "”! +50 points.", "good");
+    sfx("win");
+    // A small pop on the tiles (skipped automatically by reduced-motion CSS).
+    var tiles = elPhrase.getElementsByClassName("tile");
+    for (var t = 0; t < tiles.length; t++) tiles[t].classList.add("pop");
+    window.setTimeout(openTrivia, 650);
+  }
+
+  /* =========================================================
+     TRIVIA  (optional, validated, skippable)
+     ========================================================= */
+
+  var lastFocused = null;
+
+  function openTrivia() {
+    if (state.phase !== "won" || triviaItems.length === 0) {
+      // No trivia available — just wait for the player to press Next Puzzle.
+      elNextBtn.focus();
+      return;
+    }
+    var t = triviaItems[Math.floor(Math.random() * triviaItems.length)];
+    // Shuffle display order so the correct answer is not always in the same slot.
+    var order = [];
+    for (var s = 0; s < t.options.length; s++) order.push(s);
+    for (var s2 = order.length - 1; s2 > 0; s2--) {
+      var r = Math.floor(Math.random() * (s2 + 1));
+      var tmp = order[s2]; order[s2] = order[r]; order[r] = tmp;
+    }
+    state.pendingTrivia = t;
+    state.pendingOrder = order;
+
+    lastFocused = document.activeElement;
+    elTriviaQ.textContent = t.q;
+    elTriviaChip.textContent = t.sample
+      ? (CONFIG.sampleLabel || "Sample clue") + " · editable sample content"
+      : "Quick trivia";
+    elTriviaExplain.hidden = true;
+    elTriviaExplain.textContent = "";
+    elTriviaContinue.hidden = true;
+    elTriviaSkip.hidden = false;
+    elTriviaSkip.textContent = "Skip — next puzzle";
+
+    elTriviaOpts.innerHTML = "";
+    for (var i = 0; i < order.length; i++) {
+      (function (origIdx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        b.textContent = t.options[origIdx];
+        b.setAttribute("data-orig", String(origIdx));
+        b.addEventListener("click", function () { answerTrivia(origIdx); });
+        elTriviaOpts.appendChild(b);
+      })(order[i]);
+    }
+
+    elTriviaOverlay.hidden = false;
+    var first = elTriviaOpts.getElementsByClassName("opt")[0];
+    if (first) first.focus();
+  }
+
+  function answerTrivia(idx) {
+    var t = state.pendingTrivia;
+    if (!t) return;
+    if (idx < 0 || idx >= t.options.length) return;   // validate selection
+
+    var btns = elTriviaOpts.getElementsByClassName("opt");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].disabled = true;
+      if (i === t.answer) btns[i].classList.add("correct");
+      else if (i === idx) btns[i].classList.add("wrong");
+    }
+
+    if (idx === t.answer) {
+      state.score += 25;
+      sfx("hit");
+      setFeedback("Trivia correct! +25 points.", "good");
+      elTriviaExplain.textContent = "Correct. " + (t.why || "");
+    } else {
+      sfx("miss");
+      elTriviaExplain.textContent = "Not quite. " + (t.why || "The highlighted answer is the correct one.");
+    }
+    elTriviaExplain.hidden = false;
+    renderSide();
+    elTriviaSkip.hidden = true;
+    elTriviaContinue.hidden = false;
+    elTriviaContinue.focus();
+  }
+
+  function closeTrivia() {
+    if (elTriviaOverlay.hidden) return;
+    elTriviaOverlay.hidden = true;
+    state.pendingTrivia = null;
+    nextPuzzle();   // "Skip" and "Continue" both advance to the next puzzle
+  }
+
+  /* =========================================================
+     MODALS
+     ========================================================= */
+
+  function openHelp() {
+    lastFocused = document.activeElement;
+    elHelpOverlay.hidden = false;
+    $("helpClose").focus();
+  }
+  function closeHelp() {
+    elHelpOverlay.hidden = true;
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  /* =========================================================
+     EVENTS
+     ========================================================= */
+
+  function bindEvents() {
+    // On-screen letter wheel (delegated for robustness)
+    elKeypad.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".key") : null;
+      if (!btn || btn.disabled) return;
+      handleLetter(btn.getAttribute("data-letter"));
+    });
+
+    // Physical keyboard
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === "Escape") {
+        if (!elHelpOverlay.hidden) { closeHelp(); return; }
+        if (!elTriviaOverlay.hidden) { closeTrivia(); return; }
+      }
+      if (!elHelpOverlay.hidden || !elTriviaOverlay.hidden) return;   // modals own the keyboard
+
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        handleLetter(e.key);
+      } else if (e.key === "Enter" && state.phase !== "playing") {
+        e.preventDefault();
+        nextPuzzle();
+      }
+    });
+
+    $("newRoundBtn").addEventListener("click", newRound);
+    elNextBtn.addEventListener("click", nextPuzzle);
+
+    $("helpBtn").addEventListener("click", openHelp);
+    $("helpClose").addEventListener("click", closeHelp);
+    elHelpOverlay.addEventListener("click", function (e) {
+      if (e.target === elHelpOverlay) closeHelp();
+    });
+
+    elTriviaSkip.addEventListener("click", closeTrivia);
+    elTriviaContinue.addEventListener("click", closeTrivia);
+
+    elSoundBtn.addEventListener("click", function () {
+      soundOn = !soundOn;
+      elSoundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      elSoundBtn.textContent = soundOn ? "Sound: On" : "Sound: Off";
+      if (soundOn) sfx("click");
+    });
+  }
+
+  function nextPuzzle() {
+    if (state.phase === "playing") return;
+    newPuzzle(true);
+    sfx("click");
+    var firstKey = elKeypad.getElementsByClassName("key")[0];
+    if (firstKey) firstKey.focus();
+  }
+
+  /* =========================================================
+     BOOT  (wrapped: invalid content must never break the game)
+     ========================================================= */
+
+  function boot() {
+    applyConfig();
+
+    elPhrase = $("phrase");
+    elFeedback = $("feedback");
+    elFeedbackText = $("feedbackText");
+    elKeypad = $("keypad");
+    elCategory = $("categoryChip");
+    elSampleTag = $("sampleTag");
+    elScore = $("scoreVal");
+    elRound = $("roundVal");
+    elFound = $("foundVal");
+    elWrong = $("wrongVal");
+    elBigFlower = $("bigflower");
+    elNextBtn = $("nextBtn");
+    elTriviaOverlay = $("triviaOverlay");
+    elTriviaQ = $("triviaQ");
+    elTriviaOpts = $("triviaOpts");
+    elTriviaExplain = $("triviaExplain");
+    elTriviaChip = $("triviaChip");
+    elTriviaSkip = $("triviaSkip");
+    elTriviaContinue = $("triviaContinue");
+    elHelpOverlay = $("helpOverlay");
+    elSoundBtn = $("soundBtn");
+
+    var poolResult = buildPools();
+    pools = poolResult.pools;
+
+    var triviaResult = buildTrivia();
+    triviaItems = triviaResult.items;
+
+    // Diagnostics go to the admin/help panel, never to a network endpoint.
+    var problems = poolResult.problems.concat(triviaResult.problems);
+    if (problems.length && window.console && console.warn) {
+      console.warn(CONFIG.gameName + " content warnings:\n" + problems.join("\n"));
+    }
+    if (triviaItems.length === 0 && window.console && console.warn) {
+      console.warn(CONFIG.gameName + ": no valid trivia items; trivia step will be skipped.");
+    }
+
+    bindEvents();
+    newRound();
+  }
+
+  // Content problems are handled inside buildPools/buildTrivia; any other
+  // unexpected error still leaves a usable board with a New Round button.
+  try {
+    boot();
+  } catch (err) {
+    try {
+      var fb = document.getElementById("feedbackText");
+      if (fb) {
+        fb.textContent = "The puzzle content could not be loaded. Press New Round to try again.";
+      }
+      var nr = document.getElementById("newRoundBtn");
+      if (nr) nr.hidden = false;
+    } catch (e) { /* last resort: do nothing */ }
+    if (window.console && console.error) console.error(err);
+  }
+})();
+</script>
+</body>
+</html>

@@ -10,7 +10,8 @@ work, but everything business-specific pulled out into a single config block.
 game-templates/
 ├── README.md
 ├── word-wheel-template.html    ← the whole game, one file, ~60 KB
-└── themes/                     ← screenshots of the five presets
+├── themes/                     ← screenshots of the five presets
+└── examples/                   ← three finished rebrands, playable as-is
 ```
 
 ---
@@ -92,6 +93,23 @@ badge, chips, correct/wrong feedback, the compliance box and the focus ring.
 
 If you create a custom theme, run the same check before shipping it — light
 text on a light hover state is the usual failure.
+
+---
+
+## Examples
+
+Three finished rebrands live in [`examples/`](examples/) — open one and it
+plays immediately:
+
+| Example | Business | Theme |
+|---|---|---|
+| [`harbor-lights.html`](examples/harbor-lights.html) | Harbor Lights Cafe | `ocean` |
+| [`page-and-spine.html`](examples/page-and-spine.html) | Page & Spine Books | `autumn` |
+| [`cycle-works.html`](examples/cycle-works.html) | Cycle Works Shop | `midnight` |
+
+They show a configured template end to end: content, guardrail wording, the
+`sample` flag and a theme, all coming from the `CONFIG` block alone.
+Details in [`examples/README.md`](examples/README.md).
 
 ---
 
